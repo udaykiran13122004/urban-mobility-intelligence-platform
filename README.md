@@ -38,7 +38,8 @@ Under active development.
 - Milestone 3: Historical batch ingestion and auditing — Completed
 - Milestone 4: Azure Blob Storage integration using Azurite — Completed (local validation)
 - Milestone 5: Apache Spark batch processing — Completed
-- Milestone 6: Dimensional modeling and analytical marts — Upcoming
+- Milestone 6: Dimensional modeling and analytical marts — Completed
+- Milestone 7: Apache Kafka infrastructure — Upcoming
 
 ### Validated Project Metrics
 
@@ -53,7 +54,11 @@ Under active development.
 | Silver records independently reconciled | 8,818,083 |
 | Globally unique Silver ride IDs | 8,818,083 |
 | Silver records with quality warnings | 40,852 |
-| Automated tests passed | 42 |
+| Gold fact records independently reconciled | 8,818,083 |
+| Unique historical stations | 2,472 |
+| Historical station-to-GBFS mapping coverage | 99.15% |
+| Gold analytical marts | 6 |
+| Automated tests passed | 61 |
 
 The current ingestion and storage implementation has been
 validated using the local filesystem and Azurite Blob Storage.
@@ -68,3 +73,4 @@ remain future enhancements.
 - [Historical Batch Ingestion](docs/batch_ingestion.md)
 - [Azure Blob Storage Integration](docs/blob_storage.md)
 - [Apache Spark Batch Processing](docs/spark_batch_processing.md)
+- [Gold Dimensional Model and Analytical Marts](docs/gold_data_model.md)

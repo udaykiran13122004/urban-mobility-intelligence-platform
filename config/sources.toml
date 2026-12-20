@@ -41,3 +41,16 @@ session_timezone = "UTC"
 local_dir = "spark-tmp"
 ui_enabled = false
 log_level = "WARN"
+
+[gold]
+pipeline_version = "gold-v1"
+dimensions = "gold/dimensions"
+publications = "gold/publications"
+facts = "facts"
+marts = "marts"
+work_dir = "work/gold"
+audit_dir = "audit/gold"
+unknown_station_key = "UNKNOWN"
+station_namespace = "citibike"
+min_free_disk_gib = 5
+compression = "snappy"
