@@ -1,0 +1,24 @@
+[project]
+name = "urban-mobility-intelligence-platform"
+
+[historical]
+base_url = "https://s3.amazonaws.com/tripdata"
+archive_template = "{month}-citibike-tripdata.zip"
+baseline_month = "202610"
+incremental_month = "202611"
+timeout_seconds = 120
+max_attempts = 3
+
+[gbfs]
+discovery_url = "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json"
+expected_version = "2.3"
+language = "en"
+timeout_seconds = 60
+
+[storage]
+raw_trips = "raw/trips"
+raw_gbfs = "raw/gbfs"
+bronze_trips = "bronze/trips"
+silver_trips = "silver/trips"
+gold = "gold"
+audit = "audit"
