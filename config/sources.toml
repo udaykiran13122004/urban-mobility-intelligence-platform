@@ -29,3 +29,15 @@ endpoint = "http://127.0.0.1:10000/devstoreaccount1"
 api_version = "2024-11-04"
 connection_env = "AZURE_STORAGE_CONNECTION_STRING"
 containers = ["raw", "bronze", "silver", "gold", "audit"]
+
+[spark]
+app_name = "UrbanMobilityIntelligencePlatform"
+master = "local[2]"
+driver_memory = "1g"
+default_parallelism = 4
+shuffle_partitions = 16
+adaptive_enabled = true
+session_timezone = "UTC"
+local_dir = "spark-tmp"
+ui_enabled = false
+log_level = "WARN"
