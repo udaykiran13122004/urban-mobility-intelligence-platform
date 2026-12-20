@@ -22,3 +22,10 @@ bronze_trips = "bronze/trips"
 silver_trips = "silver/trips"
 gold = "gold"
 audit = "audit"
+
+[blob_storage]
+mode = "azurite"
+endpoint = "http://127.0.0.1:10000/devstoreaccount1"
+api_version = "2024-11-04"
+connection_env = "AZURE_STORAGE_CONNECTION_STRING"
+containers = ["raw", "bronze", "silver", "gold", "audit"]

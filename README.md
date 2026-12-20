@@ -36,7 +36,8 @@ Under active development.
 - Milestone 1: Environment and repository setup — Completed
 - Milestone 2: Source discovery, profiling and architecture — Completed
 - Milestone 3: Historical batch ingestion and auditing — Completed
-- Milestone 4: Azure storage integration — Upcoming
+- Milestone 4: Azure Blob Storage integration using Azurite — Completed (local validation)
+- Milestone 5: Apache Spark batch processing — Upcoming
 
 ### Validated Project Metrics
 
@@ -46,13 +47,19 @@ Under active development.
 | Source months | 2 |
 | Historical CSV files | 8 |
 | GBFS stations in profiled snapshot | 2,521 |
-| Automated ingestion tests passed | 10 |
+| Historical files verified in Blob Storage | 12 |
+| Historical records reconciled in Blob Storage | 8,818,083 |
+| Automated tests passed | 26 |
 
-The current ingestion implementation has been validated
-using local filesystem storage.
+The current ingestion and storage implementation has been
+validated using the local filesystem and Azurite Blob Storage.
+
+Actual Azure cloud deployment and ADLS Gen2 integration
+remain future enhancements.
 
 ### Technical Documentation
 
 - [Platform Architecture](docs/architecture.md)
 - [Data Contracts](docs/data_contracts.md)
 - [Historical Batch Ingestion](docs/batch_ingestion.md)
+- [Azure Blob Storage Integration](docs/blob_storage.md)
