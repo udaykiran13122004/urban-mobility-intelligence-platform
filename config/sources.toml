@@ -54,3 +54,34 @@ unknown_station_key = "UNKNOWN"
 station_namespace = "citibike"
 min_free_disk_gib = 5
 compression = "snappy"
+
+[kafka]
+bootstrap_servers = "127.0.0.1:9092"
+internal_bootstrap_servers = "kafka:19092"
+container_name = "mobility-kafka"
+replication_factor = 1
+segment_bytes = 16777216
+
+[kafka.topics.station_status]
+name = "mobility.gbfs.station-status.v1"
+partitions = 3
+retention_ms = 86400000
+retention_bytes = 134217728
+
+[kafka.topics.station_information]
+name = "mobility.gbfs.station-information.v1"
+partitions = 1
+retention_ms = 86400000
+retention_bytes = 67108864
+
+[kafka.topics.dead_letter]
+name = "mobility.gbfs.dead-letter.v1"
+partitions = 1
+retention_ms = 86400000
+retention_bytes = 33554432
+
+[kafka.topics.smoke_test]
+name = "mobility.smoke-test.v1"
+partitions = 1
+retention_ms = 86400000
+retention_bytes = 16777216

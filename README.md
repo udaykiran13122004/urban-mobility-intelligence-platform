@@ -39,7 +39,8 @@ Under active development.
 - Milestone 4: Azure Blob Storage integration using Azurite — Completed (local validation)
 - Milestone 5: Apache Spark batch processing — Completed
 - Milestone 6: Dimensional modeling and analytical marts — Completed
-- Milestone 7: Apache Kafka infrastructure — Upcoming
+- Milestone 7: Kafka infrastructure, recovery and automated testing — Completed
+- Milestone 8: Real-time GBFS event producer — Upcoming
 
 ### Validated Project Metrics
 
@@ -58,7 +59,7 @@ Under active development.
 | Unique historical stations | 2,472 |
 | Historical station-to-GBFS mapping coverage | 99.15% |
 | Gold analytical marts | 6 |
-| Automated tests passed | 61 |
+| Automated tests passed | 84 |
 
 The current ingestion and storage implementation has been
 validated using the local filesystem and Azurite Blob Storage.
@@ -74,3 +75,4 @@ remain future enhancements.
 - [Azure Blob Storage Integration](docs/blob_storage.md)
 - [Apache Spark Batch Processing](docs/spark_batch_processing.md)
 - [Gold Dimensional Model and Analytical Marts](docs/gold_data_model.md)
+- [Kafka Infrastructure](docs/kafka_infrastructure.md)
