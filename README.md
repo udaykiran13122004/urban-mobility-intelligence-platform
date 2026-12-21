@@ -41,7 +41,8 @@ Under active development.
 - Milestone 6: Dimensional modeling and analytical marts — Completed
 - Milestone 7: Kafka infrastructure, recovery and automated testing — Completed
 - Milestone 8: Real-time GBFS ingestion, Kafka publication and recovery — Completed
-- Milestone 9: Spark Structured Streaming — Upcoming
+- Milestone 9: Spark Structured Streaming – Completed
+- Milestone 10: PostgreSQL analytical serving layer – Upcoming
 
 ### Validated Project Metrics
 
@@ -60,7 +61,7 @@ Under active development.
 | Unique historical stations | 2,472 |
 | Historical station-to-GBFS mapping coverage | 99.15% |
 | Gold analytical marts | 6 |
-| Automated tests passed | 111 |
+| Automated tests passed | 124 |
 
 The current ingestion and storage implementation has been
 validated using the local filesystem and Azurite Blob Storage.
@@ -94,3 +95,18 @@ remain future enhancements.
 
 The real-time ingestion pipeline is validated using a
 local single-node Kafka cluster and at-least-once delivery.
+
+
+### Spark Structured Streaming Validation
+
+| Metric | Validated result |
+|---|---:|
+| Unique streaming events | 22,689 |
+| Live incremental events | 5,042 |
+| Gold station-window records | 10,084 |
+| Record reconciliation difference | 0 |
+| Interrupted micro-batch recovery | Passed |
+| Project regression tests passed | 124 |
+
+See [Spark Structured Streaming](docs/spark_structured_streaming.md)
+for architecture, execution, validation and known operational limitations.
