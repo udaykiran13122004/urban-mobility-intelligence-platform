@@ -40,7 +40,8 @@ Under active development.
 - Milestone 5: Apache Spark batch processing — Completed
 - Milestone 6: Dimensional modeling and analytical marts — Completed
 - Milestone 7: Kafka infrastructure, recovery and automated testing — Completed
-- Milestone 8: Real-time GBFS event producer — Upcoming
+- Milestone 8: Real-time GBFS ingestion, Kafka publication and recovery — Completed
+- Milestone 9: Spark Structured Streaming — Upcoming
 
 ### Validated Project Metrics
 
@@ -59,7 +60,7 @@ Under active development.
 | Unique historical stations | 2,472 |
 | Historical station-to-GBFS mapping coverage | 99.15% |
 | Gold analytical marts | 6 |
-| Automated tests passed | 84 |
+| Automated tests passed | 111 |
 
 The current ingestion and storage implementation has been
 validated using the local filesystem and Azurite Blob Storage.
@@ -76,3 +77,20 @@ remain future enhancements.
 - [Apache Spark Batch Processing](docs/spark_batch_processing.md)
 - [Gold Dimensional Model and Analytical Marts](docs/gold_data_model.md)
 - [Kafka Infrastructure](docs/kafka_infrastructure.md)
+- [Real-Time GBFS Streaming Pipeline](docs/gbfs_streaming.md)
+
+
+### Live Streaming Validation
+
+| Metric | Validated result |
+|---|---:|
+| GBFS stations | 2,521 |
+| Kafka GBFS events independently verified | 17,647 |
+| Successfully verified publications | 7 |
+| Recovered events | 2,521 |
+| Source-to-Kafka reconciliation difference | 0 |
+| Initial snapshot storage reduction | 89.52% |
+| Project regression tests passed | 111 |
+
+The real-time ingestion pipeline is validated using a
+local single-node Kafka cluster and at-least-once delivery.

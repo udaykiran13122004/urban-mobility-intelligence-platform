@@ -85,3 +85,28 @@ name = "mobility.smoke-test.v1"
 partitions = 1
 retention_ms = 86400000
 retention_bytes = 16777216
+
+[gbfs.http]
+max_attempts = 3
+initial_retry_delay_seconds = 2
+max_retry_delay_seconds = 60
+max_response_bytes = 16777216
+allowed_hosts = [
+    "gbfs.citibikenyc.com",
+    "gbfs.lyft.com"
+]
+
+[gbfs.quality]
+max_report_age_seconds = 86400
+max_future_skew_seconds = 300
+
+[gbfs.archive]
+directory = "raw/gbfs_live"
+compression_level = 6
+min_free_disk_gib = 5
+
+[gbfs.polling]
+station_status_interval_seconds = 60
+station_information_interval_seconds = 300
+discovery_interval_seconds = 300
+default_cycles = 3
