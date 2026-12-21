@@ -1,0 +1,74 @@
+name: mobility-postgres
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+
+    container_name: mobility-postgres
+    hostname: postgres
+
+    ports:
+      - "127.0.0.1:15432:5432"
+
+    cpus: 1.0
+    mem_limit: 768m
+    shm_size: 128m
+
+    restart: "no"
+    stop_grace_period: 60s
+
+    environment:
+      POSTGRES_DB: urban_mobility
+      POSTGRES_USER: mobility_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: "--data-checksums --encoding=UTF8 --locale=C --auth-host=scram-sha-256"
+      TZ: UTC
+
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=20
+      - -c
+      - max_parallel_workers_per_gather=0
+      - -c
+      - max_wal_size=256MB
+      - -c
+      - min_wal_size=64MB
+      - -c
+      - timezone=UTC
+      - -c
+      - log_timezone=UTC
+
+    secrets:
+      - postgres_password
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U mobility_admin -d urban_mobility"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+secrets:
+  postgres_password:
+    file: ./.secrets/postgres_password
+
+volumes:
+  postgres-data:
+    name: mobility-postgres-data

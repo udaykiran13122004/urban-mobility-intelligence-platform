@@ -42,7 +42,8 @@ Under active development.
 - Milestone 7: Kafka infrastructure, recovery and automated testing — Completed
 - Milestone 8: Real-time GBFS ingestion, Kafka publication and recovery — Completed
 - Milestone 9: Spark Structured Streaming – Completed
-- Milestone 10: PostgreSQL analytical serving layer – Upcoming
+- Milestone 10: PostgreSQL analytical serving layer – Completed
+- Milestone 11: Apache Airflow orchestration – Upcoming
 
 ### Validated Project Metrics
 
@@ -61,7 +62,7 @@ Under active development.
 | Unique historical stations | 2,472 |
 | Historical station-to-GBFS mapping coverage | 99.15% |
 | Gold analytical marts | 6 |
-| Automated tests passed | 124 |
+| Automated tests passed | 139 |
 
 The current ingestion and storage implementation has been
 validated using the local filesystem and Azurite Blob Storage.
@@ -110,3 +111,24 @@ local single-node Kafka cluster and at-least-once delivery.
 
 See [Spark Structured Streaming](docs/spark_structured_streaming.md)
 for architecture, execution, validation and known operational limitations.
+
+
+### PostgreSQL Analytical Serving Validation
+
+| Metric | Validated result |
+|---|---:|
+| Historical analytical records | 1,375,859 |
+| Streaming availability records | 10,084 |
+| Total PostgreSQL business records | 1,385,943 |
+| Historical trips represented | 8,818,083 |
+| Analytical SQL views | 9 |
+| Top route query execution time reduction | 99.93% |
+| Inbound route query execution time reduction | 98.77% |
+| Query result reconciliation | Passed |
+| Project regression tests passed | 139 |
+
+Query performance improvements are measured local
+benchmark results.
+
+See [PostgreSQL Analytical Serving Layer](docs/postgres_serving.md)
+for architecture, validation, benchmarks and operational limitations.

@@ -138,3 +138,22 @@ availability_watermark = "2 hours"
 availability_fresh_seconds = 300
 availability_mart_directory = "gold/streaming/station_availability"
 availability_checkpoint = "checkpoints/station_availability"
+
+[postgres]
+host = "127.0.0.1"
+port = 15432
+database = "urban_mobility"
+container_name = "mobility-postgres"
+connect_timeout_seconds = 10
+
+[postgres.roles.admin]
+username = "mobility_admin"
+password_file = "infra/postgres/.secrets/postgres_password"
+
+[postgres.roles.loader]
+username = "mobility_loader"
+password_file = "infra/postgres/.secrets/loader_password"
+
+[postgres.roles.reader]
+username = "mobility_reader"
+password_file = "infra/postgres/.secrets/reader_password"

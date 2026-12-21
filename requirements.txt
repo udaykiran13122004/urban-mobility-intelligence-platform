@@ -3,3 +3,5 @@ azure-storage-blob==12.30.3
 pyspark==4.1.4
 
 confluent-kafka==2.16.2
+
+psycopg[binary]==3.3.4
