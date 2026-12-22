@@ -43,7 +43,7 @@ Under active development.
 - Milestone 8: Real-time GBFS ingestion, Kafka publication and recovery — Completed
 - Milestone 9: Spark Structured Streaming – Completed
 - Milestone 10: PostgreSQL analytical serving layer – Completed
-- Milestone 11: Apache Airflow orchestration – Upcoming
+- Milestone 11: Apache Airflow orchestration – Completed (local validation)
 
 ### Validated Project Metrics
 
@@ -62,7 +62,7 @@ Under active development.
 | Unique historical stations | 2,472 |
 | Historical station-to-GBFS mapping coverage | 99.15% |
 | Gold analytical marts | 6 |
-| Automated tests passed | 139 |
+| Automated tests passed | 154 |
 
 The current ingestion and storage implementation has been
 validated using the local filesystem and Azurite Blob Storage.
@@ -132,3 +132,26 @@ benchmark results.
 
 See [PostgreSQL Analytical Serving Layer](docs/postgres_serving.md)
 for architecture, validation, benchmarks and operational limitations.
+
+### Apache Airflow Orchestration Validation
+
+| Metric | Validated result |
+|---|---:|
+| Orchestration DAGs | 4 |
+| Defined tasks | 19 |
+| Historical pipeline tasks passed | 7 |
+| Streaming pipeline tasks passed | 8 |
+| New live streaming events | 5,042 |
+| Total unique streaming events | 27,731 |
+| Gold station-window records | 12,605 |
+| Kafka offset lag | 0 |
+| Existing Gold files preserved | 457 |
+| Gold reconciliation differences | 0 |
+| Retry and controlled recovery validation | Passed |
+| Project regression tests passed | 148 |
+| Airflow DAG structure tests passed | 6 |
+| Combined automated tests passed | 154 |
+
+See [Airflow Orchestration](docs/airflow_orchestration.md)
+for architecture, installation, execution, recovery
+validation and operational limitations.
