@@ -126,3 +126,28 @@ It demonstrates that failed tests block delivery.
 
 Production deployment and additional operational
 hardening remain future work.
+
+## Protected Main Branch Integration
+
+A repository ruleset was activated with the following controls:
+
+- Required pull requests for changes to main.
+- Required successful CI validation from GitHub Actions.
+- Up-to-date branch requirement.
+- Force push prevention.
+- Main branch deletion prevention.
+- No bypass actors.
+
+Mandatory reviewer approvals are set to zero for independent
+development.
+
+The implementation was merged through pull request #1
+without bypassing the configured protection rules.
+
+Evidence:
+
+- Ruleset ID: 30244263.
+- Main merge commit: 0d5ade62df284dd7023a0529d2ef90513ddfeaec.
+- Main branch workflow run: 51131949619.
+- Combined regression tests: 188 passed.
+- Final delivery checksum and provenance verification: Passed.
