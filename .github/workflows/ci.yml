@@ -1,0 +1,279 @@
+name: Mobility Platform CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'ci/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TZ: UTC
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  core:
+    name: Core regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    env:
+      MOBILITY_POSTGRES_INTEGRATION: '1'
+      SPARK_LOCAL_IP: '127.0.0.1'
+      CI_POSTGRES_PASSWORD: mobility-ci-only-password
+
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_DB: urban_mobility
+          POSTGRES_USER: mobility_admin
+          POSTGRES_PASSWORD: mobility-ci-only-password
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C --auth-host=scram-sha-256"
+          TZ: UTC
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd "pg_isready -U mobility_admin -d urban_mobility"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare isolated data root
+        run: |
+          mkdir -p "$RUNNER_TEMP/mobility-data"
+          echo "MOBILITY_DATA_ROOT=$RUNNER_TEMP/mobility-data" >> "$GITHUB_ENV"
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python --version
+          java -version
+
+      - name: Validate source syntax
+        run: |
+          python -m compileall -q src tests scripts
+          bash -n infra/airflow/env.sh
+
+      - name: Prepare PostgreSQL credentials
+        run: |
+          python scripts/ci/prepare_postgres.py \
+            --root "$GITHUB_WORKSPACE"
+
+      - name: Initialize PostgreSQL schema
+        run: |
+          python -m src.serving.bootstrap_database
+          python -m src.serving.migrate
+          python -m src.serving.migrate
+
+      - name: Run project regression
+        run: |
+          set -euo pipefail
+          python -u -m unittest discover -s tests -v \
+            2>&1 | tee "$RUNNER_TEMP/core-tests.log"
+          python scripts/ci/verify_test_log.py \
+            "$RUNNER_TEMP/core-tests.log" 180
+
+      - name: Upload project test evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: core-regression-results
+          path: ${{ runner.temp }}/core-tests.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  airflow:
+    name: Airflow regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: Prepare Airflow environment
+        run: |
+          mkdir -p "$RUNNER_TEMP/airflow-home"
+          mkdir -p "$RUNNER_TEMP/mobility-airflow-data"
+          python -m venv "$RUNNER_TEMP/airflow-venv"
+          echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow-home" >> "$GITHUB_ENV"
+          echo "AIRFLOW_VENV=$RUNNER_TEMP/airflow-venv" >> "$GITHUB_ENV"
+          echo "MOBILITY_DATA_ROOT=$RUNNER_TEMP/mobility-airflow-data" >> "$GITHUB_ENV"
+
+      - name: Install Airflow dependencies
+        run: |
+          constraints="$AIRFLOW_HOME/constraints-3.4.1-3.14.txt"
+
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.14.txt \
+            -o "$constraints"
+
+          printf '%s  %s\n' \
+            '671cc92176e5efa1b110da2026e0a40618759c491656bfdbb62c27f34f2d3d83' \
+            "$constraints" | sha256sum -c -
+
+          "$AIRFLOW_VENV/bin/python" -m pip install \
+            -r infra/airflow/requirements.txt \
+            --constraint "$constraints"
+
+          "$AIRFLOW_VENV/bin/python" -m pip check
+
+      - name: Validate Airflow DAGs
+        run: |
+          set -euo pipefail
+          source infra/airflow/env.sh
+          "$AIRFLOW_VENV/bin/python" -m compileall -q infra/airflow
+          "$AIRFLOW_VENV/bin/python" -m unittest discover \
+            -s infra/airflow/tests -v \
+            2>&1 | tee "$RUNNER_TEMP/airflow-tests.log"
+          python scripts/ci/verify_test_log.py \
+            "$RUNNER_TEMP/airflow-tests.log" 8
+
+      - name: Upload Airflow test evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: airflow-regression-results
+          path: ${{ runner.temp }}/airflow-tests.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  validation:
+    name: CI validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+      - core
+      - airflow
+    if: ${{ always() }}
+
+    steps:
+      - name: Require all regression jobs to pass
+        env:
+          CORE_RESULT: ${{ needs.core.result }}
+          AIRFLOW_RESULT: ${{ needs.airflow.result }}
+        run: |
+          echo "Core regression: $CORE_RESULT"
+          echo "Airflow regression: $AIRFLOW_RESULT"
+
+          test "$CORE_RESULT" = "success"
+          test "$AIRFLOW_RESULT" = "success"
+
+          echo "COMPLETE CI VALIDATION: PASSED"
+
+  delivery:
+    name: Validated delivery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+      - validation
+    if: ${{ needs.validation.result == 'success' && github.event_name != 'pull_request' }}
+
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify delivery source
+        run: |
+          set -euo pipefail
+
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+          if git ls-tree -r --name-only "$GITHUB_SHA" | \
+            grep -E '(^|/)(\.secrets|\.venv|\.env|audit|checkpoints|data)(/|$)|\.(db|sqlite3?|parquet|zip)$'; then
+            echo "Forbidden delivery content detected"
+            exit 1
+          fi
+
+          echo "DELIVERY SOURCE VALIDATION: PASSED"
+
+      - name: Build source archive
+        run: |
+          set -euo pipefail
+
+          directory="$RUNNER_TEMP/delivery"
+          mkdir -p "$directory"
+
+          archive="urban-mobility-platform-${GITHUB_SHA:0:12}.tar.gz"
+
+          git archive \
+            --format=tar.gz \
+            --prefix=urban-mobility-intelligence-platform/ \
+            --output="$directory/$archive" \
+            "$GITHUB_SHA"
+
+          tar -tzf "$directory/$archive" \
+            > "$directory/archive-files.txt"
+
+          echo "DELIVERY ARCHIVE: CREATED"
+
+      - name: Generate delivery manifest and checksums
+        run: |
+          set -euo pipefail
+
+          cd "$RUNNER_TEMP/delivery"
+
+          archive="urban-mobility-platform-${GITHUB_SHA:0:12}.tar.gz"
+
+          printf '{\n  "commit_sha": "%s",\n  "workflow_run_id": "%s",\n  "workflow_run_attempt": "%s"\n}\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            > manifest.json
+
+          sha256sum "$archive" manifest.json archive-files.txt \
+            > SHA256SUMS
+
+          sha256sum -c SHA256SUMS
+
+          echo "DELIVERY INTEGRITY VALIDATION: PASSED"
+
+      - name: Upload validated delivery artifact
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: mobility-delivery-${{ github.sha }}
+          path: ${{ runner.temp }}/delivery/
+          if-no-files-found: error
+          retention-days: 7
