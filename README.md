@@ -44,6 +44,7 @@ Under active development.
 - Milestone 9: Spark Structured Streaming – Completed
 - Milestone 10: PostgreSQL analytical serving layer – Completed
 - Milestone 11: Apache Airflow orchestration – Completed (local validation)
+- Milestone 12: Data quality and monitoring – Completed (local validation)
 
 ### Validated Project Metrics
 
@@ -62,7 +63,7 @@ Under active development.
 | Unique historical stations | 2,472 |
 | Historical station-to-GBFS mapping coverage | 99.15% |
 | Gold analytical marts | 6 |
-| Automated tests passed | 154 |
+| Automated tests passed | 188 |
 
 The current ingestion and storage implementation has been
 validated using the local filesystem and Azurite Blob Storage.
@@ -155,3 +156,27 @@ for architecture, validation, benchmarks and operational limitations.
 See [Airflow Orchestration](docs/airflow_orchestration.md)
 for architecture, installation, execution, recovery
 validation and operational limitations.
+
+### Data Quality and Monitoring Validation
+
+| Metric | Validated result |
+|---|---:|
+| Quality scopes | 6 |
+| Configured quality rules | 38 |
+| Airflow DAGs | 6 |
+| Defined Airflow tasks | 26 |
+| Historical trips | 8,818,083 |
+| Unique streaming events | 32,773 |
+| Station-window records | 15,126 |
+| PostgreSQL streaming row mismatches | 0 |
+| Existing Gold files preserved | 597 |
+| Kafka offset lag | 0 |
+| Quality failure propagation | Passed |
+| Quality-specific unit tests | 32 |
+| Project regression tests | 180 |
+| Airflow structural tests | 8 |
+| Combined automated tests passed | 188 |
+
+See [Data Quality and Monitoring](docs/data_quality_monitoring.md)
+for quality rules, monitoring, alerts, execution commands,
+validation results and operational limitations.

@@ -157,3 +157,278 @@ password_file = "infra/postgres/.secrets/loader_password"
 [postgres.roles.reader]
 username = "mobility_reader"
 password_file = "infra/postgres/.secrets/reader_password"
+
+[data_quality]
+report_directory = "audit/data_quality"
+
+[[data_quality.rules.historical]]
+name = "historical_nonempty"
+metric = "accepted_trips"
+operator = "gte"
+threshold = 1
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "historical_ride_uniqueness"
+metric = "duplicate_ride_ids"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "historical_fact_reconciliation"
+metric = "fact_reconciliation_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "streaming_nonempty"
+metric = "silver_events"
+operator = "gte"
+threshold = 1
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "streaming_event_uniqueness"
+metric = "duplicate_event_ids"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "streaming_availability_reconciliation"
+metric = "availability_reconciliation_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "gold_ride_uniqueness"
+metric = "duplicate_gold_ride_ids"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "silver_manifest_reconciliation"
+metric = "silver_manifest_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "gold_manifest_reconciliation"
+metric = "gold_manifest_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "gold_ride_completeness"
+metric = "missing_gold_ids"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "gold_ride_accuracy"
+metric = "unexpected_gold_ids"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "ride_month_consistency"
+metric = "month_mismatch_ids"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "ride_id_validity"
+metric = "invalid_id_groups"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.historical]]
+name = "ride_month_completeness"
+metric = "missing_source_months"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "streaming_event_id_validity"
+metric = "invalid_event_ids"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "bronze_classified_reconciliation"
+metric = "bronze_classified_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "availability_nonempty"
+metric = "availability_rows"
+operator = "gte"
+threshold = 1
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "availability_window_uniqueness"
+metric = "duplicate_station_windows"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "availability_key_validity"
+metric = "invalid_station_windows"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.streaming]]
+name = "availability_manifest_reconciliation"
+metric = "availability_manifest_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_historical]]
+name = "postgres_historical_trip_reconciliation"
+metric = "postgres_trip_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_historical]]
+name = "postgres_analytical_table_completeness"
+metric = "postgres_table_set_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_historical]]
+name = "postgres_analytical_row_reconciliation"
+metric = "postgres_table_row_difference"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_historical]]
+name = "postgres_mart_business_reconciliation"
+metric = "postgres_mart_reconciliation"
+operator = "eq"
+threshold = 1
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_historical]]
+name = "postgres_publication_lineage"
+metric = "postgres_lineage_mismatch"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_streaming]]
+name = "postgres_availability_nonempty"
+metric = "matching_postgres_rows"
+operator = "gte"
+threshold = 1
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_streaming]]
+name = "postgres_availability_completeness"
+metric = "missing_postgres_rows"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_streaming]]
+name = "postgres_availability_unexpected_rows"
+metric = "unexpected_postgres_rows"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_streaming]]
+name = "postgres_availability_accuracy"
+metric = "mismatched_postgres_rows"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_streaming]]
+name = "postgres_streaming_source_identity"
+metric = "postgres_streaming_source_mismatch"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.postgres_streaming]]
+name = "postgres_streaming_row_lineage"
+metric = "postgres_streaming_query_mismatch_rows"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[data_quality.monitoring]
+stale_load_seconds = 3600
+
+[[data_quality.rules.freshness]]
+name = "streaming_observation_freshness"
+metric = "latest_observation_age_seconds"
+operator = "lte"
+threshold = 900
+severity = "WARNING"
+
+[[data_quality.rules.freshness]]
+name = "streaming_future_timestamp"
+metric = "future_timestamp_seconds"
+operator = "lte"
+threshold = 60
+severity = "CRITICAL"
+
+[[data_quality.rules.freshness]]
+name = "fresh_observation_ratio"
+metric = "fresh_observation_ratio"
+operator = "gte"
+threshold = 0.90
+severity = "WARNING"
+
+[[data_quality.rules.pipeline_health]]
+name = "pipeline_audit_availability"
+metric = "observed_audit_scopes"
+operator = "gte"
+threshold = 1
+severity = "CRITICAL"
+
+[[data_quality.rules.pipeline_health]]
+name = "pipeline_unresolved_failures"
+metric = "latest_failed_loads"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.pipeline_health]]
+name = "pipeline_stale_executions"
+metric = "stale_running_loads"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[[data_quality.rules.pipeline_health]]
+name = "pipeline_audit_completeness"
+metric = "missing_load_audit_scopes"
+operator = "eq"
+threshold = 0
+severity = "CRITICAL"
+
+[data_quality.alerts]
+directory = "audit/data_quality_alerts"

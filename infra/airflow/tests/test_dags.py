@@ -82,6 +82,7 @@ class AirflowDAGTests(unittest.TestCase):
             "azure_blob_publication",
             "spark_silver_processing",
             "gold_dimensional_modeling",
+            "historical_quality_gate",
             "postgresql_publication",
             "postgresql_reconciliation"
         ])
@@ -107,7 +108,9 @@ class AirflowDAGTests(unittest.TestCase):
             "classify_silver_events",
             "deduplicate_silver_events",
             "build_availability_mart",
-            "publish_streaming_postgres"
+            "streaming_quality_gate",
+            "publish_streaming_postgres",
+            "postgres_streaming_quality"
         ])
 
         self.assertEqual(dag.max_active_runs, 1)
@@ -175,6 +178,59 @@ class AirflowDAGTests(unittest.TestCase):
             "poll_gbfs_and_publish",
             "publish_streaming_postgres"
         })
+
+
+    def test_monitoring_dag(self):
+
+        dag = self.load_dag("mobility_monitoring.py")
+
+        self.assertEqual(
+            dag.dag_id,
+            "mobility_quality_monitoring"
+        )
+
+        self.assertEqual(
+            set(dag.task_dict),
+            {
+                "validate_streaming_freshness",
+                "validate_pipeline_health"
+            }
+        )
+
+        for task in dag.tasks:
+
+            self.assertEqual(task.upstream_task_ids, set())
+            self.assertEqual(task.downstream_task_ids, set())
+            self.assertEqual(task.retries, 0)
+
+        self.assertEqual(dag.max_active_runs, 1)
+        self.assertEqual(dag.max_active_tasks, 1)
+
+
+    def test_quality_gate_validation_dag(self):
+
+        dag = self.load_dag(
+            "mobility_quality_gate_validation.py"
+        )
+
+        self.assertEqual(
+            dag.dag_id,
+            "mobility_quality_gate_validation"
+        )
+
+        self.assert_linear_pipeline(dag, [
+            "controlled_quality_gate",
+            "validate_downstream_execution"
+        ])
+
+        gate = dag.task_dict["controlled_quality_gate"]
+
+        self.assertEqual(gate.retries, 0)
+        self.assertFalse(gate.skip_on_exit_code)
+
+        self.assertEqual(dag.max_active_runs, 1)
+        self.assertEqual(dag.max_active_tasks, 1)
+        self.assertFalse(dag.catchup)
 
 
 if __name__ == "__main__":

@@ -95,4 +95,17 @@ with DAG(
     )
 
     preflight >> poll >> bronze >> reconcile
-    reconcile >> classified >> events >> gold >> serve
+    gold_quality = pipeline_task(
+        "streaming_quality_gate",
+        "src.quality.run_quality",
+        "--scope streaming"
+    )
+
+    postgres_quality = pipeline_task(
+        "postgres_streaming_quality",
+        "src.quality.run_quality",
+        "--scope postgres_streaming"
+    )
+
+    reconcile >> classified >> events >> gold
+    gold >> gold_quality >> serve >> postgres_quality

@@ -9,7 +9,7 @@ MONTH_ENV = {
 }
 
 
-def pipeline_task(task_id, module, retries=0):
+def pipeline_task(task_id, module, retries=0, arguments=""):
 
     return BashOperator(
         task_id=task_id,
@@ -20,7 +20,7 @@ def pipeline_task(task_id, module, retries=0):
 
         echo "Processing month: $MOBILITY_SOURCE_MONTH"
 
-        "$MOBILITY_PROJECT_PYTHON" -u -m {module} \
+        "$MOBILITY_PROJECT_PYTHON" -u -m {module} {arguments} \
             --month "$MOBILITY_SOURCE_MONTH"
         """,
         env=MONTH_ENV,
@@ -108,7 +108,15 @@ with DAG(
 
     verify = pipeline_task(
         "postgresql_reconciliation",
-        "src.serving.verify_historical"
+        "src.quality.run_quality",
+        arguments="--scope postgres_historical"
     )
 
-    preflight >> ingest >> upload >> silver >> gold >> serve >> verify
+    gold_quality = pipeline_task(
+        "historical_quality_gate",
+        "src.quality.run_quality",
+        arguments="--scope historical"
+    )
+
+    preflight >> ingest >> upload >> silver >> gold
+    gold >> gold_quality >> serve >> verify
