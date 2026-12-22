@@ -1,5 +1,7 @@
 # Urban Mobility Intelligence Platform
 
+[![Mobility Platform CI](https://github.com/udaykiran13122004/urban-mobility-intelligence-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/udaykiran13122004/urban-mobility-intelligence-platform/actions/workflows/ci.yml)
+
 A cloud-based batch and near-real-time streaming data
 engineering portfolio project for urban mobility analytics.
 
@@ -45,6 +47,7 @@ Under active development.
 - Milestone 10: PostgreSQL analytical serving layer – Completed
 - Milestone 11: Apache Airflow orchestration – Completed (local validation)
 - Milestone 12: Data quality and monitoring – Completed (local validation)
+- Milestone 13: GitHub Actions CI/CD – Completed (GitHub-hosted validation)
 
 ### Validated Project Metrics
 
@@ -180,3 +183,23 @@ validation and operational limitations.
 See [Data Quality and Monitoring](docs/data_quality_monitoring.md)
 for quality rules, monitoring, alerts, execution commands,
 validation results and operational limitations.
+
+### GitHub Actions CI/CD Validation
+
+| Metric | Validated result |
+|---|---:|
+| Workflow jobs | 4 |
+| Project regression tests passed | 180 |
+| Airflow structural tests passed | 8 |
+| Combined automated tests passed | 188 |
+| PostgreSQL service isolation | Passed |
+| Airflow dependency integrity | Passed |
+| Continuous delivery | Passed |
+| SHA-256 artifact verification | Passed |
+| Commit provenance verification | Passed |
+| Controlled CI failure propagation | Passed |
+| Failed-run delivery artifacts | 0 |
+
+See [GitHub Actions CI/CD](docs/github_actions_ci_cd.md)
+for workflow architecture, security controls,
+continuous delivery and validation evidence.
