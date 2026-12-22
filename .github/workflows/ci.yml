@@ -202,3 +202,78 @@ jobs:
           test "$AIRFLOW_RESULT" = "success"
 
           echo "COMPLETE CI VALIDATION: PASSED"
+
+  delivery:
+    name: Validated delivery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+      - validation
+    if: ${{ needs.validation.result == 'success' && github.event_name != 'pull_request' }}
+
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify delivery source
+        run: |
+          set -euo pipefail
+
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+          if git ls-tree -r --name-only "$GITHUB_SHA" | \
+            grep -E '(^|/)(\.secrets|\.venv|\.env|audit|checkpoints|data)(/|$)|\.(db|sqlite3?|parquet|zip)$'; then
+            echo "Forbidden delivery content detected"
+            exit 1
+          fi
+
+          echo "DELIVERY SOURCE VALIDATION: PASSED"
+
+      - name: Build source archive
+        run: |
+          set -euo pipefail
+
+          directory="$RUNNER_TEMP/delivery"
+          mkdir -p "$directory"
+
+          archive="urban-mobility-platform-${GITHUB_SHA:0:12}.tar.gz"
+
+          git archive \
+            --format=tar.gz \
+            --prefix=urban-mobility-intelligence-platform/ \
+            --output="$directory/$archive" \
+            "$GITHUB_SHA"
+
+          tar -tzf "$directory/$archive" \
+            > "$directory/archive-files.txt"
+
+          echo "DELIVERY ARCHIVE: CREATED"
+
+      - name: Generate delivery manifest and checksums
+        run: |
+          set -euo pipefail
+
+          cd "$RUNNER_TEMP/delivery"
+
+          archive="urban-mobility-platform-${GITHUB_SHA:0:12}.tar.gz"
+
+          printf '{\n  "commit_sha": "%s",\n  "workflow_run_id": "%s",\n  "workflow_run_attempt": "%s"\n}\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            > manifest.json
+
+          sha256sum "$archive" manifest.json archive-files.txt \
+            > SHA256SUMS
+
+          sha256sum -c SHA256SUMS
+
+          echo "DELIVERY INTEGRITY VALIDATION: PASSED"
+
+      - name: Upload validated delivery artifact
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: mobility-delivery-${{ github.sha }}
+          path: ${{ runner.temp }}/delivery/
+          if-no-files-found: error
+          retention-days: 7
